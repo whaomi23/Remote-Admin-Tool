@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Viewer</title>
+  <style>
+    body { margin: 0; background: #111; color: #eee; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    header { padding: 12px 16px; background: #1b1b1b; position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; }
+    main { display: grid; place-items: center; min-height: calc(100vh - 56px); }
+    .frame-wrap { position: relative; }
+    img { max-width: 100%; height: auto; image-rendering: auto; background: #000; display: block; }
+    .cursor {
+      position: absolute;
+      width: 18px; height: 18px;
+      border: 2px solid #00e0ff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      box-shadow: 0 0 6px rgba(0,224,255,0.8);
+      display: none;
+    }
+    .cursor.click {
+      animation: ping 180ms ease-out;
+    }
+    @keyframes ping {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0.2; }
+    }
+    .meta { opacity: 0.7; font-size: 12px; }
+    input[type=text] { width: 420px; }
+    label { margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <label>GUID</label>
+    <input id="guid" type="text" />
+    <button id="btn">Ver</button>
+    <label style="margin-left:16px;display:flex;align-items:center;gap:6px;">
+      <input id="rc" type="checkbox" /> Control remoto
+    </label>
+    <span class="meta" id="meta"></span>
+  </header>
+  <main>
+    <div class="frame-wrap">
+      <img id="img" alt="frame" />
+      <div id="cursor" class="cursor"></div>
+    </div>
+  </main>
+
+  <script>
+    // Socket.IO client
+    const sioScript = document.createElement('script');
+    sioScript.src = 'https://cdn.socket.io/4.7.5/socket.io.min.js';
+    document.head.appendChild(sioScript);
+
+    const input = document.getElementById('guid');
+    const btn = document.getElementById('btn');
+    const img = document.getElementById('img');
+    const meta = document.getElementById('meta');
+    const rc = document.getElementById('rc');
+    const cursor = document.getElementById('cursor');
+    let socket = null;
+    let lastSend = 0;
+    const SEND_EVERY_MS = 30; // ~33fps
+
+    function guidFromPath() {
+      const p = location.pathname.split('/');
+      return p[p.length - 1] || '';
+    }
+
+    async function refresh() {
+      const guid = input.value.trim();
+      if (!guid) return;
+      const res = await fetch(`/api/clients/${encodeURIComponent(guid)}/latest`);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.frame) return;
+      img.src = `data:image/jpeg;base64,${data.frame}`;
+      meta.textContent = `${data.width || '?'}x${data.height || '?'} @ ${data.ts || ''}`;
+    }
+
+    btn.addEventListener('click', refresh);
+    btn.addEventListener('click', () => {
+      ensureSocketConnected();
+      const g = input.value.trim();
+      if (g && socket && socket.connected) socket.emit('join', { guid: g });
+    });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') refresh(); });
+
+    function ensureSocketConnected() {
+      if (!window.io) return;
+      if (socket && socket.connected) return;
+      socket = io();
+      const g = input.value.trim();
+      if (g) socket.emit('join', { guid: g });
+    }
+
+    function onMouseMove(e) {
+      if (!rc.checked) return;
+      const now = Date.now();
+      if (now - lastSend < SEND_EVERY_MS) return;
+      lastSend = now;
+      const rect = img.getBoundingClientRect();
+      let x = (e.clientX - rect.left) / rect.width;
+      let y = (e.clientY - rect.top) / rect.height;
+      // Clamp to [0,1] and ignore events outside image bounds
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      x = Math.max(0, Math.min(1, x));
+      y = Math.max(0, Math.min(1, y));
+      // Update visible cursor
+      cursor.style.left = `${e.clientX - rect.left}px`;
+      cursor.style.top = `${e.clientY - rect.top}px`;
+      cursor.style.display = 'block';
+      const guid = input.value.trim();
+      if (!guid || !socket || !socket.connected) return;
+      // Send normalized coordinates (0-1) to client
+      socket.emit('command', { type: 'mouse', action: 'move', guid, x, y });
+      console.log(`[viewer] move x=${x.toFixed(3)} y=${y.toFixed(3)}`);
+    }
+
+    function onClick(e) {
+      if (!rc.checked) return;
+      const rect = img.getBoundingClientRect();
+      let x = (e.clientX - rect.left) / rect.width;
+      let y = (e.clientY - rect.top) / rect.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return;
+      x = Math.max(0, Math.min(1, x));
+      y = Math.max(0, Math.min(1, y));
+      // Click flash on cursor
+      cursor.classList.remove('click');
+      // force reflow to restart animation
+      void cursor.offsetWidth;
+      cursor.classList.add('click');
+      const guid = input.value.trim();
+      if (!guid || !socket || !socket.connected) return;
+      const button = e.button === 2 ? 'right' : 'left';
+      socket.emit('command', { type: 'mouse', action: 'click', guid, x, y, button });
+      console.log(`[viewer] click x=${x.toFixed(3)} y=${y.toFixed(3)} ${button}`);
+    }
+
+    rc.addEventListener('change', () => {
+      ensureSocketConnected();
+      const g = input.value.trim();
+      if (g && socket && socket.connected) {
+        socket.emit('join', { guid: g });
+        socket.emit('command', { type: 'control', action: rc.checked ? 'enable' : 'disable', guid: g });
+      }
+      if (rc.checked) {
+        cursor.style.display = 'block';
+      } else {
+        cursor.style.display = 'none';
+      }
+    });
+    img.addEventListener('mousemove', onMouseMove);
+    img.addEventListener('mousedown', onClick);
+    img.addEventListener('contextmenu', (e) => { if (rc.checked) e.preventDefault(); });
+
+    window.addEventListener('load', () => {
+      const g = guidFromPath();
+      if (g) input.value = g;
+      refresh();
+      setInterval(refresh, 250);
+      setInterval(ensureSocketConnected, 1000);
+    });
+  </script>
+</body>
+</html>
+
+

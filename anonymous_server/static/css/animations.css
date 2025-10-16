@@ -1,0 +1,423 @@
+/* Animations and Transitions */
+
+/* Keyframe Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { 
+        transform: scale(1); 
+    }
+    50% { 
+        transform: scale(1.05); 
+    }
+}
+
+@keyframes glow {
+    0%, 100% { 
+        box-shadow: 0 0 5px rgba(0, 255, 136, 0.3); 
+    }
+    50% { 
+        box-shadow: 0 0 20px rgba(0, 255, 136, 0.6); 
+    }
+}
+
+@keyframes shimmer {
+    0% { 
+        background-position: -200px 0; 
+    }
+    100% { 
+        background-position: calc(200px + 100%) 0; 
+    }
+}
+
+@keyframes bounce {
+    0%, 20%, 53%, 80%, 100% {
+        transform: translate3d(0, 0, 0);
+    }
+    40%, 43% {
+        transform: translate3d(0, -30px, 0);
+    }
+    70% {
+        transform: translate3d(0, -15px, 0);
+    }
+    90% {
+        transform: translate3d(0, -4px, 0);
+    }
+}
+
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    10%, 30%, 50%, 70%, 90% {
+        transform: translateX(-10px);
+    }
+    20%, 40%, 60%, 80% {
+        transform: translateX(10px);
+    }
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+}
+
+/* Enhanced Card Animations */
+.crm-card {
+    animation: fadeInUp 0.6s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.crm-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s;
+}
+
+.crm-card:hover::before {
+    left: 100%;
+}
+
+.crm-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0, 255, 136, 0.2);
+}
+
+/* Enhanced Button Interactions */
+.crm-command-btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.crm-command-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s;
+}
+
+.crm-command-btn:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+.crm-command-btn:not(:disabled):hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Loading States */
+.loading-shimmer {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200px 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+.loading-pulse {
+    animation: pulse 2s infinite;
+}
+
+.loading-bounce {
+    animation: bounce 1s infinite;
+}
+
+.loading-rotate {
+    animation: rotate 1s linear infinite;
+}
+
+/* Enhanced Status Indicators */
+.crm-status-indicator.active i {
+    animation: pulse 2s infinite;
+    color: #00ff88;
+}
+
+.crm-status-indicator.active {
+    animation: glow 2s infinite;
+}
+
+/* Theme Toggle Animations */
+.theme-toggle {
+    transition: all 0.3s ease;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.1) rotate(180deg);
+    box-shadow: 0 6px 20px rgba(0, 255, 136, 0.5);
+}
+
+/* Floating Action Button Animations */
+.crm-fab {
+    transition: all 0.3s ease;
+}
+
+.crm-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 25px rgba(0, 255, 136, 0.6);
+}
+
+.crm-fab:active {
+    transform: scale(0.95);
+}
+
+/* Enhanced Notifications */
+.notification {
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    animation: slideInRight 0.5s ease-out;
+}
+
+.notification.show {
+    animation: slideInRight 0.5s ease-out;
+}
+
+.notification.hide {
+    animation: slideOutRight 0.3s ease-out forwards;
+}
+
+/* Keyboard Shortcuts Panel */
+.shortcuts-panel {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+.shortcuts-panel.show {
+    animation: scaleIn 0.3s ease-out;
+}
+
+.shortcuts-panel.hide {
+    animation: fadeOut 0.3s ease-out forwards;
+}
+
+/* Menu Item Animations */
+.menu-item {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-item:hover {
+    transform: translateX(5px);
+}
+
+.menu-item.active {
+    animation: glow 2s infinite;
+}
+
+/* Sidebar Animations */
+.sidebar {
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar.open {
+    animation: slideInLeft 0.5s ease-out;
+}
+
+/* Progress Bar Animations */
+.crm-progress-fill {
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.crm-progress-fill::after {
+    animation: shimmer 2s infinite;
+}
+
+/* Search Input Animations */
+.crm-search-input {
+    transition: all 0.3s ease;
+}
+
+.crm-search-input:focus {
+    animation: glow 1s ease-out;
+}
+
+/* Tooltip Animations */
+.crm-tooltip::after,
+.crm-tooltip::before {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Modal Animations */
+.modal {
+    animation: scaleIn 0.3s ease-out;
+}
+
+.modal-backdrop {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+/* Table Row Animations */
+tr {
+    transition: all 0.2s ease;
+}
+
+tr:hover {
+    transform: scale(1.01);
+}
+
+/* Button Hover Effects */
+button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* Icon Animations */
+.menu-icon {
+    transition: all 0.3s ease;
+}
+
+.menu-item:hover .menu-icon {
+    transform: scale(1.2);
+}
+
+.crm-icon {
+    transition: all 0.3s ease;
+}
+
+.crm-card:hover .crm-icon {
+    transform: scale(1.1);
+}
+
+/* Refresh Button Animation */
+.crm-refresh-btn:hover {
+    animation: rotate 0.5s ease-in-out;
+}
+
+/* Error Animations */
+.error-shake {
+    animation: shake 0.5s ease-in-out;
+}
+
+/* Success Animations */
+.success-bounce {
+    animation: bounce 0.6s ease-in-out;
+}
+
+/* Loading Spinner */
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(0, 255, 136, 0.3);
+    border-top: 2px solid #00ff88;
+    border-radius: 50%;
+    animation: rotate 1s linear infinite;
+}
+
+/* Staggered Animations */
+.crm-card:nth-child(1) { animation-delay: 0.1s; }
+.crm-card:nth-child(2) { animation-delay: 0.2s; }
+.crm-card:nth-child(3) { animation-delay: 0.3s; }
+.crm-card:nth-child(4) { animation-delay: 0.4s; }
+
+.crm-command-btn:nth-child(1) { animation-delay: 0.1s; }
+.crm-command-btn:nth-child(2) { animation-delay: 0.2s; }
+.crm-command-btn:nth-child(3) { animation-delay: 0.3s; }
+.crm-command-btn:nth-child(4) { animation-delay: 0.4s; }
+
+/* Responsive Animation Adjustments */
+@media (max-width: 768px) {
+    .crm-card {
+        animation-duration: 0.4s;
+    }
+    
+    .crm-command-btn:hover {
+        transform: translateY(-2px) scale(1.02);
+    }
+    
+    .crm-card:hover {
+        transform: translateY(-3px) scale(1.01);
+    }
+}
